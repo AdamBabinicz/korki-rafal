@@ -34,3 +34,7 @@ attached_assets/
 replit.nix
 server/replit_integrations/
 .local/
+
+# Playwright
+test-results/
+playwright-report/
