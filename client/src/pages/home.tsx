@@ -16,7 +16,7 @@ export default function HomePage() {
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3 pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center relative z-10 w-full py-12 lg:py-0">
+        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center relative z-10 w-full py-12 lg:py-16">
           {/* Left Column: Text & CTA (Fade-in bez przesunięć layoutu) */}
           <div className="space-y-8 animate-in fade-in duration-500">
             <h1 className="text-5xl lg:text-7xl font-bold font-display leading-tight">

@@ -573,7 +573,7 @@ export default function TemplateTab() {
                         {item.startTime}
                       </div>
 
-                      {isCommute && (
+                      {isCommute && (item.travelMinutes || 0) > 0 && (
                         <div className="text-xs text-orange-600 font-medium flex items-center gap-1 mb-1">
                           <Car className="h-3 w-3" />
                           {t("admin.commute_departure")}:{" "}
@@ -587,7 +587,7 @@ export default function TemplateTab() {
                       <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {item.durationMinutes} min
-                        {isCommute && (
+                        {isCommute && (item.travelMinutes || 0) > 0 && (
                           <span className="text-orange-600">
                             {" "}
                             (+{item.travelMinutes}m)

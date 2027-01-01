@@ -74,7 +74,7 @@ export default function ProfileTab() {
   });
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 animate-in fade-in duration-500">
+    <div className="grid gap-6 md:grid-cols-2 items-start animate-in fade-in duration-500">
       <Card>
         <CardHeader>
           <CardTitle>{t("dashboard.profile_title")}</CardTitle>
