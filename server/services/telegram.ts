@@ -66,3 +66,34 @@ export async function sendSafeTelegramAlert(
     console.error("[TELEGRAM] Błąd połączenia:", error);
   }
 }
+
+export async function sendTelegramMessage(message: string) {
+  const token =
+    process.env.TELEGRAM_BOT_TOKEN || process.env.VITE_TELEGRAM_BOT_TOKEN;
+  const chatId =
+    process.env.TELEGRAM_CHAT_ID || process.env.VITE_TELEGRAM_CHAT_ID;
+
+  if (!token || !chatId) {
+    return;
+  }
+
+  const url = `https://api.telegram.org/bot${token}/sendMessage`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+        parse_mode: "HTML",
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      console.error(`[TELEGRAM] Błąd API: ${response.status}`);
+    }
+  } catch (error) {
+    console.error("[TELEGRAM] Błąd połączenia:", error);
+  }
+}

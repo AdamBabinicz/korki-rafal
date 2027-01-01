@@ -10,7 +10,7 @@ import {
   sendCancellationNotificationToAdmin,
   sendWaitlistNotificationToAdmin,
 } from "./services/email";
-import { sendSafeTelegramAlert } from "./services/telegram";
+import { sendSafeTelegramAlert, sendTelegramMessage } from "./services/telegram";
 import {
   insertSlotSchema,
   generateSlotsSchema,
@@ -1006,6 +1006,27 @@ export async function registerRoutes(
       })();
     } catch (err) {
       if (!res.headersSent) res.status(500).send("Błąd anulowania");
+    }
+  });
+
+  app.post("/api/notify/telegram", async (req, res) => {
+    const user = req.user as User;
+    if (!req.isAuthenticated() || user.role !== "admin") {
+      return res.status(403).send("Brak dostępu");
+    }
+    const message =
+      typeof req.body?.message === "string"
+        ? req.body.message.trim().slice(0, 1000)
+        : "";
+    if (!message) {
+      return res.status(400).json({ message: "Brak treści powiadomienia" });
+    }
+    try {
+      await sendTelegramMessage(message);
+      res.sendStatus(204);
+    } catch (err) {
+      console.error("[POST /api/notify/telegram]", err);
+      res.status(500).json({ message: "Błąd powiadomienia Telegram" });
     }
   });
 
