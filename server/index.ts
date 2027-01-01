@@ -13,6 +13,14 @@ app.get("/healthz", (_req, res) => {
   res.status(200).send("OK");
 });
 
+// Poprawny manifest ARD (Lighthouse Agentic Resource Discovery)
+app.get("/.well-known/ard.json", (_req, res) => {
+  res.status(200).json({
+    $schema: "https://agenticresourcediscovery.org/schemas/v1.0/ard.json",
+    entries: [],
+  });
+});
+
 process.on("unhandledRejection", (reason) => {
   console.error("[FATAL] Nieobsłużone odrzucenie Promise:", reason);
 });
