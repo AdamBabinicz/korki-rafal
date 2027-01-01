@@ -136,6 +136,7 @@ async function getPublicHolidays(year: number): Promise<Set<string>> {
     console.log(`Pobieranie świąt na rok ${year}...`);
     const response = await fetch(
       `https://date.nager.at/api/v3/PublicHolidays/${year}/PL`,
+      { signal: AbortSignal.timeout(5000) },
     );
     if (!response.ok) return new Set();
     const data = (await response.json()) as { date: string }[];
@@ -378,9 +379,17 @@ export async function registerRoutes(
     if (!req.isAuthenticated() || user.role !== "admin") {
       return res.status(403).send("Brak dostępu");
     }
-    const id = parseInt(req.params.id);
-    await storage.deleteUser(id);
-    res.sendStatus(204);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Nieprawidłowe ID" });
+    }
+    try {
+      await storage.deleteUser(id);
+      res.sendStatus(204);
+    } catch (err) {
+      console.error("[DELETE /api/users/:id]", err);
+      res.status(500).json({ message: "Błąd usuwania użytkownika" });
+    }
   });
 
   // --- SLOTY ---
@@ -464,17 +473,30 @@ export async function registerRoutes(
     if (!req.isAuthenticated() || user.role !== "admin") {
       return res.status(403).send("Brak dostępu");
     }
-    const id = parseInt(req.params.id);
-    await storage.deleteSlot(id);
-    res.sendStatus(204);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Nieprawidłowe ID" });
+    }
+    try {
+      await storage.deleteSlot(id);
+      res.sendStatus(204);
+    } catch (err) {
+      console.error("[DELETE /api/slots/:id]", err);
+      res.status(500).json({ message: "Błąd usuwania terminu" });
+    }
   });
 
   // --- SZABLON TYGODNIOWY ---
 
   app.get("/api/weekly-schedule", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
-    const schedule = await storage.getWeeklySchedule();
-    res.json(schedule);
+    try {
+      const schedule = await storage.getWeeklySchedule();
+      res.json(schedule);
+    } catch (err) {
+      console.error("[GET /api/weekly-schedule]", err);
+      res.status(500).json({ message: "Błąd pobierania harmonogramu" });
+    }
   });
 
   app.post("/api/weekly-schedule", async (req, res) => {
@@ -516,9 +538,17 @@ export async function registerRoutes(
     if (!req.isAuthenticated() || user.role !== "admin") {
       return res.status(403).send("Brak dostępu");
     }
-    const id = parseInt(req.params.id);
-    await storage.deleteWeeklyScheduleItem(id);
-    res.sendStatus(204);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Nieprawidłowe ID" });
+    }
+    try {
+      await storage.deleteWeeklyScheduleItem(id);
+      res.sendStatus(204);
+    } catch (err) {
+      console.error("[DELETE /api/weekly-schedule/:id]", err);
+      res.status(500).json({ message: "Błąd usuwania szablonu" });
+    }
   });
 
   // --- WAITLIST ---
@@ -599,9 +629,17 @@ export async function registerRoutes(
     if (!req.isAuthenticated() || user.role !== "admin") {
       return res.status(403).send("Brak dostępu");
     }
-    const id = parseInt(req.params.id);
-    await db.delete(waitlist).where(eq(waitlist.id, id));
-    res.sendStatus(204);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Nieprawidłowe ID" });
+    }
+    try {
+      await db.delete(waitlist).where(eq(waitlist.id, id));
+      res.sendStatus(204);
+    } catch (err) {
+      console.error("[DELETE /api/waitlist/:id]", err);
+      res.status(500).json({ message: "Błąd usuwania z listy oczekujących" });
+    }
   });
 
   // --- GENERATORY ---

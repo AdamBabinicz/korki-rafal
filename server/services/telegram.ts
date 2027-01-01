@@ -56,6 +56,7 @@ export async function sendSafeTelegramAlert(
         text: messageBody,
         parse_mode: "HTML",
       }),
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!response.ok) {

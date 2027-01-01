@@ -26,6 +26,12 @@ export const pool = new pg.Pool({
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 30000, // ZWIĘKSZONE Z 10000 DO 30000 (30 sekund)
   query_timeout: 30000,           // DODANO: 30 sekund na wykonanie zapytania
+  keepAlive: true,
+});
+
+// Zapobiega crashowi procesu Node.js, gdy Neon usypia się i zrywa nieaktywne połączenie w puli
+pool.on("error", (err) => {
+  console.error("[DB] Nieoczekiwany błąd nieaktywnego połączenia w puli:", err);
 });
 
 export const db = drizzle(pool, { schema });
