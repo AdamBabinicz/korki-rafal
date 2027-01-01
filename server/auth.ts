@@ -23,12 +23,18 @@ async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
+  if (app.get("env") === "production" && !process.env.SESSION_SECRET) {
+    console.error("[AUTH] UWAGA: Brak zmiennej SESSION_SECRET na produkcji!");
+  }
+
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "r3pl1t_s3cr3t",
     resave: false,
     saveUninitialized: false,
     store: storage.sessionStore,
     cookie: {
+      httpOnly: true,
+      sameSite: "lax",
       secure: app.get("env") === "production",
       maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
     },
@@ -84,13 +90,19 @@ export function setupAuth(app: Express) {
 
       const hashedPassword = await hashPassword(req.body.password);
       const user = await storage.createUser({
-        ...req.body,
+        username: req.body.username,
+        email: req.body.email,
+        name: req.body.name,
+        phone: req.body.phone ?? null,
+        address: req.body.address ?? null,
         password: hashedPassword,
+        role: "student",
       });
 
       req.login(user, (err) => {
         if (err) return next(err);
-        res.status(201).json(user);
+        const { password: _pw, ...safeUser } = user;
+        res.status(201).json(safeUser);
       });
     } catch (err) {
       next(err);
@@ -109,7 +121,8 @@ export function setupAuth(app: Express) {
         // Zapisanie sesji przed wysłaniem odpowiedzi
         req.session.save((err) => {
           if (err) return next(err);
-          return res.status(200).json(user);
+          const { password: _pw, ...safeUser } = user;
+          return res.status(200).json(safeUser);
         });
       });
     })(req, res, next);
@@ -151,6 +164,7 @@ export function setupAuth(app: Express) {
     if (!req.isAuthenticated()) {
       return res.json(null);
     }
-    res.json(req.user);
+    const { password: _pw, ...safeUser } = req.user as User;
+    res.json(safeUser);
   });
 }

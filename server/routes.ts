@@ -177,18 +177,7 @@ export async function registerRoutes(
       sql`ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS note TEXT;`,
     );
 
-    // Automatyczna aktualizacja starych wpisów z 80 zł na 100 zł
-    await db.execute(
-      sql`UPDATE slots SET price = 100 WHERE price = 80 OR price IS NULL;`,
-    );
-    await db.execute(
-      sql`UPDATE weekly_schedule SET price = 100 WHERE price = 80 OR price = 0;`,
-    );
-    await db.execute(
-      sql`UPDATE users SET default_price = 100 WHERE default_price = 80 OR default_price IS NULL;`,
-    );
-
-    console.log("[DB] Struktura i ceny zaktualizowane do 100 PLN.");
+    console.log("[DB] Struktura tabel sprawdzona.");
   } catch (err) {
     console.error("[DB] Błąd auto-migracji:", err);
   }
