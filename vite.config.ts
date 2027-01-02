@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg"],
+      includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "android-chrome-192x192.png", "android-chrome-512x512.png"],
       manifest: {
         name: "MathMentor – Korepetycje",
         short_name: "MathMentor",
@@ -33,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         // Cache'owanie podstawowych zasobów dla szybszego działania
-        globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        globPatterns: ["**/*.{js,css,html,ico,svg}"],
         navigateFallback: null,
       },
     }),
@@ -49,7 +49,7 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
-    sourcemap: true,
+    sourcemap: false,
   },
   server: {
     fs: {
