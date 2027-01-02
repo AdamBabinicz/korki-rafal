@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /booking
+Disallow: /api/
 
 Sitemap: https://mathmentor-app.onrender.com/sitemap.xml
